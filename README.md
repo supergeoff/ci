@@ -42,7 +42,7 @@ jobs:
 
 Après la fusion, ajoute une règle GitHub sur `main` : pull request obligatoire, contrôle `securite` obligatoire, push forcé et suppression interdits, aucune exception.
 
-Un workflow qui ouvre lui-même une PR avec le jeton d'Actions ne déclenche pas ce contrôle. Ajoute alors un déclencheur `workflow_dispatch` avec une entrée `base`, et passe-la à l'action.
+Quand un workflow ouvre lui-même une PR avec le jeton d'Actions, GitHub attend qu'une personne clique sur « Approve workflows to run » dans la PR. Lancer le contrôle par `workflow_dispatch` ne remplace pas ce clic : ce résultat ne compte pas pour la règle.
 
 ## Accepter une alerte
 
