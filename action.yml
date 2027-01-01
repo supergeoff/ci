@@ -1,0 +1,55 @@
+name: Contrôle de sécurité
+description: Cherche des secrets, des workflows dangereux et du code à risque, selon les langages présents.
+
+inputs:
+  base:
+    description: Commit de base dont les descendants sont contrôlés. Rempli tout seul sur une PR.
+    default: ${{ github.event.pull_request.base.sha }}
+  secrets-exclude:
+    description: Chemins que Kingfisher ignore, un motif par ligne.
+    default: ""
+  js-exclude:
+    description: Chemins qu'oxlint ignore, un motif par ligne.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Installer les outils
+      shell: bash
+      env:
+        CI_DIR: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        tools="$RUNNER_TEMP/securite"
+        python3 -m venv "$tools"
+        "$tools/bin/pip" install --quiet --disable-pip-version-check --only-binary :all: --require-hashes -r "$CI_DIR/requirements.txt"
+        cp "$CI_DIR/package.json" "$CI_DIR/package-lock.json" "$tools/"
+        npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund --silent
+
+    - name: Chercher du code Blood
+      id: blood
+      shell: bash
+      run: |
+        set -euo pipefail
+        if [ -n "$(git ls-files -- '*package.blood' '*workspace.blood' | head -c 1)" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; fi
+        if [ -f .github/blood-accepted.toml ]; then echo "baseline=.github/blood-accepted.toml" >> "$GITHUB_OUTPUT"; fi
+
+    - name: Contrôler
+      shell: bash
+      env:
+        CI_DIR: ${{ github.action_path }}
+        BASE: ${{ inputs.base }}
+        SECRETS_EXCLUDE: ${{ inputs.secrets-exclude }}
+        JS_EXCLUDE: ${{ inputs.js-exclude }}
+      run: PATH="$RUNNER_TEMP/securite/bin:$RUNNER_TEMP/securite/node_modules/.bin:$PATH" "$CI_DIR/scan.sh"
+
+    - name: Contrôler le code Blood
+      if: ${{ !cancelled() && steps.blood.outputs.present == 'true' }}
+      uses: hashgraph-online/blood-scanner@a2c68f07bcdee331dccb0f0f775c4a44af667569 # action-v0.20.2
+      with:
+        min_score: 0
+        fail_on_severity: high
+        baseline: ${{ steps.blood.outputs.baseline }}
+        agent_check: 'off'
+        listing_link: 'false'

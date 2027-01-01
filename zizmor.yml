@@ -1,0 +1,7 @@
+# Réglages communs : toute action est épinglée par commit, sauf celle de ce repo, suivie par son tag.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        "supergeoff/ci": ref-pin
+        "*": hash-pin
