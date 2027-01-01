@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lance chaque contrôle qui concerne le repo courant, même si un autre a échoué. Sort en 1 s'il y a une alerte.
 # Variables : CI_DIR (ce repo), BASE (commit de base de la PR, vide hors PR),
-# SECRETS_EXCLUDE et JS_EXCLUDE (un motif par ligne).
+# SECRETS_EXCLUDE, PYTHON_EXCLUDE et JS_EXCLUDE (un motif par ligne).
 set -uo pipefail
 
 failed=0
@@ -44,11 +44,12 @@ if tracked '.github/workflows/*.yml' '.github/workflows/*.yaml' '.github/dependa
   check "Workflows (zizmor)" zizmor --offline --no-progress --config "$CI_DIR/zizmor.yml" --min-severity high .
 fi
 if tracked '*.py'; then
-  check "Python (ruff)" ruff check --no-cache --isolated --select E9,F63,F7,F82,S102,S301,S307,S501,S506,S602,S605,S608,S701 .
+  options --exclude "$PYTHON_EXCLUDE"
+  check "Python (ruff)" ruff check --no-cache --isolated "${opts[@]}" --select E9,F63,F7,F82,S102,S301,S307,S501,S506,S602,S605,S608,S701 .
 fi
 if tracked '*.js' '*.mjs' '*.cjs' '*.jsx' '*.ts' '*.mts' '*.cts' '*.tsx'; then
   options --ignore-pattern "$JS_EXCLUDE"
-  check "JavaScript et TypeScript (oxlint)" oxlint --config "$CI_DIR/oxlint.json" "${opts[@]}" .
+  check "JavaScript et TypeScript (oxlint)" oxlint --no-error-on-unmatched-pattern --config "$CI_DIR/oxlint.json" "${opts[@]}" .
 fi
 
 exit "$failed"

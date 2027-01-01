@@ -2,7 +2,7 @@
 # Prouve que scan.sh refuse chaque faute qu'il doit voir, et accepte un repo sain.
 # Les fausses fautes sont écrites en morceaux, pour que ce fichier passe lui-même le contrôle.
 set -euo pipefail
-export CI_DIR BASE="" SECRETS_EXCLUDE="" JS_EXCLUDE="" GITHUB_STEP_SUMMARY=/dev/null
+export CI_DIR BASE="" SECRETS_EXCLUDE="" PYTHON_EXCLUDE="" JS_EXCLUDE="" GITHUB_STEP_SUMMARY=/dev/null
 CI_DIR=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -54,5 +54,7 @@ repo action; workflow actions/checkout@v4; commit; expect 1 "une action non épi
 workflow supergeoff/ci@v1; commit; expect 0 "l'action commune est acceptée par son tag"
 
 repo python; printf 'import subprocess\nsubprocess.run(input(), shell=True)\n' > "avec espace.py"; commit; expect 1 "shell=True est refusé"
+PYTHON_EXCLUDE="avec espace.py" expect 0 "un chemin Python exclu passe"
 repo js; echo 'const a = 1; if (a === NaN) { console.log(a); }' > faux.ts; commit; expect 1 "une erreur JS est refusée"
 JS_EXCLUDE="faux.ts" expect 0 "un chemin JS exclu passe"
+git rm -q --cached ok.js faux.ts; rm ok.js faux.ts; echo 'var a=1;' > seul.min.js; commit; expect 0 "un repo dont le seul JS est minifié passe"
