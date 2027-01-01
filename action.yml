@@ -8,6 +8,9 @@ inputs:
   secrets-exclude:
     description: Chemins que Kingfisher ignore, un motif par ligne.
     default: ""
+  python-exclude:
+    description: Chemins que ruff ignore, un motif par ligne.
+    default: ""
   js-exclude:
     description: Chemins qu'oxlint ignore, un motif par ligne.
     default: ""
@@ -41,6 +44,7 @@ runs:
         CI_DIR: ${{ github.action_path }}
         BASE: ${{ inputs.base }}
         SECRETS_EXCLUDE: ${{ inputs.secrets-exclude }}
+        PYTHON_EXCLUDE: ${{ inputs.python-exclude }}
         JS_EXCLUDE: ${{ inputs.js-exclude }}
       run: PATH="$RUNNER_TEMP/securite/bin:$RUNNER_TEMP/securite/node_modules/.bin:$PATH" "$CI_DIR/scan.sh"
 

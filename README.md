@@ -52,7 +52,7 @@ Une exception porte toujours une raison et vise le plus petit endroit possible.
 |---|---|
 | Kingfisher | Empreinte dans `.github/kingfisher-baseline.yml`, ou entrée `secrets-exclude` pour un fichier de vecteurs de test. |
 | zizmor | `# zizmor: ignore[règle]` sur la ligne. |
-| ruff | `# noqa: RÈGLE` sur la ligne. |
+| ruff | `# noqa: RÈGLE` sur la ligne, ou entrée `python-exclude` pour du code tiers. |
 | oxlint | `// oxlint-disable-next-line règle`, ou entrée `js-exclude` pour du code tiers. |
 | blood-scanner | Entrée dans `.github/blood-accepted.toml`, avec propriétaire et date de fin. |
 
